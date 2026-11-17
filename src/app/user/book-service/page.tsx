@@ -552,6 +552,14 @@ const BookServicePage = () => {
 
         <div className="flex items-center  gap-4  pt-8 sm:pt-12 lg:pt-16 pb-10">
           <Button
+            variant="outline"
+            fullWidth
+            onClick={() => router.push("/")}
+            className="py-4 text-[16px] sm:text-[17px] max-w-md mx-auto "
+          >
+            {tn("cancel")}
+          </Button>
+          <Button
             variant="primary"
             fullWidth
             onClick={() => void handleNext()}
@@ -564,14 +572,6 @@ const BookServicePage = () => {
             className="py-4 text-[16px] sm:text-[17px] max-w-md mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? tn("saving") : tn("next")}
-          </Button>
-          <Button
-            variant="outline"
-            fullWidth
-            onClick={() => router.push("/")}
-            className="py-4 text-[16px] sm:text-[17px] max-w-md mx-auto "
-          >
-            {tn("cancel")}
           </Button>
         </div>
       </div>

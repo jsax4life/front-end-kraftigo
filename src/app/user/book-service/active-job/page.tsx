@@ -25,25 +25,6 @@ import { useTranslations } from "next-intl";
 import CustomerRecurrenceSeriesPanel from "@/components/shared/CustomerRecurrenceSeriesPanel";
 import { bookingShouldLoadRecurrenceSeries } from "@/lib/recurrenceSeries";
 
-// ─── Fallback mock for when no real booking ID is provided ───────────────────
-const MOCK_BOOKING = {
-  service: "House Cleaning",
-  date: "15th Jan, 2025",
-  time: "4:30 PM",
-  timeLabel: "In 15 Minutes",
-  artisan: {
-    name: "House Cleaning with Sarah M.",
-    location: "Hauptstraße 123 - 10115, Berlin",
-    image: "/images/pro.jpg",
-  },
-  jobLocation: "123 Maple Street",
-  krafterDistanceLabel: null as string | null,
-  kraftDetails:
-    "I need someone with six years of experience cleaning houses, whose priority is to bring a good service and leave everything very clean✨.",
-  priceBreakdown: { rows: [], total: null as number | null },
-  needsKrafterSelection: false as const,
-};
-
 const ActiveJobContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -82,9 +63,33 @@ const ActiveJobContent = () => {
 
   const td = useTranslations("booking.activeJob");
 
-  // Derive display data from real booking (camelCase API or legacy) or fall back to mock
-  const displayData =
-    bookingId && selectedBooking ? deriveActiveJobDisplay(selectedBooking) : MOCK_BOOKING;
+  if (isLoading && bookingId) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  if (!bookingId || !selectedBooking) {
+    return (
+      <main className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
+        <h1 className="text-[20px] font-gerat font-bold text-gray-900 mb-2">No Active Job Found</h1>
+        <p className="text-[14px] font-poppins text-gray-600 mb-6">
+          We could not find active job details for this request.
+        </p>
+        <button
+          onClick={() => router.push("/user/krafts")}
+          className="px-6 py-2.5 bg-brand-orange text-white font-poppins font-medium rounded-full hover:bg-orange-600 transition-colors"
+        >
+          View My Krafts
+        </button>
+      </main>
+    );
+  }
+
+  // Derive display data from real booking
+  const displayData = deriveActiveJobDisplay(selectedBooking);
 
   const needsKrafterSelection = Boolean(displayData.needsKrafterSelection);
   const apiStatus = bookingId && selectedBooking ? selectedBooking.status : undefined;
@@ -138,14 +143,6 @@ const ActiveJobContent = () => {
       // Error surfaced via store `error` / ErrorBanner
     }
   };
-
-  if (isLoading && bookingId) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <LoadingSpinner size="lg" />
-      </div>
-    );
-  }
 
   return (
     <main className="min-h-screen bg-white pb-10">

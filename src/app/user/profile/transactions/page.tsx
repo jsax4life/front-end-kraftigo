@@ -108,9 +108,6 @@ const TransactionsPage = () => {
           >
             <ArrowLeft size={24} />
           </button>
-          <button className="text-[#1D2939] hover:bg-gray-100 p-2 -mr-2 rounded-full transition-colors">
-            <Download size={24} />
-          </button>
         </div>
 
         <h1 className="text-[20px] sm:text-[24px] font-poppins font-bold text-[#1D2939] mb-6">

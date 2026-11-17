@@ -9,11 +9,7 @@ import { Conversation, Message } from "@/types";
 import { useAuthStore } from "@/store/useAuthStore";
 import { getConversationContextLabel } from "@/lib/chatInbox";
 import { useTranslations } from "next-intl";
-
-// Mock Screens
-import LocationPicker from "./mock-screens/LocationPicker";
-import CallScreen from "./mock-screens/CallScreen";
-import ArtisanProfileView from "./mock-screens/ArtisanProfileView";
+import toast from "react-hot-toast";
 
 interface ChatInterfaceProps {
   isOpen: boolean;
@@ -24,8 +20,6 @@ interface ChatInterfaceProps {
   onSwitchThread?: () => void;
 }
 
-type MockScreen = 'none' | 'location' | 'call' | 'profile';
-
 const ChatInterface = ({
   isOpen,
   onClose,
@@ -35,7 +29,6 @@ const ChatInterface = ({
 }: ChatInterfaceProps) => {
   const [messageContent, setMessageContent] = useState("");
   const [showAttachments, setShowAttachments] = useState(false);
-  const [activeMockScreen, setActiveMockScreen] = useState<MockScreen>('none');
   const [isSendingMessage, setIsSendingMessage] = useState(false);
   const t = useTranslations("chat");
 
@@ -87,9 +80,22 @@ const ChatInterface = ({
     }
   };
 
-  const handleLocationSelect = (location: string) => {
-    handleSendMessage(`My Location: ${location}`);
-    setActiveMockScreen('none');
+  const handleShareLocation = () => {
+    if (typeof navigator !== "undefined" && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          void handleSendMessage(`📍 Location: https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`);
+          setShowAttachments(false);
+        },
+        () => {
+          toast.error("Unable to retrieve your current location");
+          setShowAttachments(false);
+        }
+      );
+    } else {
+      toast("Location sharing is unavailable on this device", { icon: "📍" });
+      setShowAttachments(false);
+    }
   };
 
   if (!isOpen || !conversation) return null;
@@ -107,18 +113,16 @@ const ChatInterface = ({
               <ArrowLeft className="w-6 h-6 text-[#1D2939]" />
             </button>
             <button
-              onClick={() => setActiveMockScreen('call')}
+              onClick={() => toast("In-app calling is coming soon", { icon: "📞" })}
               className="p-2 -mr-2 hover:bg-gray-100 rounded-full transition-colors text-gray-500"
+              title="Voice call"
             >
               <Phone size={24} />
             </button>
           </div>
 
-          <button
-            onClick={() => setActiveMockScreen('profile')}
-            className="flex flex-col items-center gap-2 group cursor-pointer"
-          >
-            <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-100 border-4 border-white shadow-sm flex items-center justify-center group-active:scale-95 transition-transform">
+          <div className="flex flex-col items-center gap-2">
+            <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-100 border-4 border-white shadow-sm flex items-center justify-center">
               {otherParticipant?.avatar ? (
                 <Image src={otherParticipant.avatar} alt={otherParticipant.name} fill className="object-cover" />
               ) : (
@@ -126,7 +130,7 @@ const ChatInterface = ({
               )}
             </div>
             <h3 className="text-[18px] font-gerat font-bold text-[#1D2939] leading-tight mt-1">{otherParticipant?.name}</h3>
-          </button>
+          </div>
         </div>
 
         {/* Kraft / booking context */}
@@ -247,10 +251,7 @@ const ChatInterface = ({
                 <span className="text-[12px] font-poppins text-[#444444] font-medium">{t("photos")}</span>
               </button>
               <button
-                onClick={() => {
-                  setActiveMockScreen('location');
-                  setShowAttachments(false);
-                }}
+                onClick={handleShareLocation}
                 className="flex flex-col items-center gap-2 group"
               >
                 <div className="w-16 h-16 rounded-full border border-[#EEEEEE] flex items-center justify-center text-red-500 active:scale-95 transition-transform shadow-sm bg-white">
@@ -272,34 +273,6 @@ const ChatInterface = ({
             }
         `}</style>
       </div>
-
-      {/* Mock Overlays */}
-      {activeMockScreen === 'location' && (
-        <LocationPicker
-          onClose={() => setActiveMockScreen('none')}
-          onSelect={handleLocationSelect}
-        />
-      )}
-
-      {activeMockScreen === 'call' && (
-        <CallScreen
-          onEndCall={() => setActiveMockScreen('none')}
-          participant={{
-            name: otherParticipant?.name || "Artisan",
-            avatar: otherParticipant?.avatar
-          }}
-        />
-      )}
-
-      {activeMockScreen === 'profile' && (
-        <ArtisanProfileView
-          onClose={() => setActiveMockScreen('none')}
-          artisan={{
-            name: otherParticipant?.name || "Artisan",
-            avatar: otherParticipant?.avatar
-          }}
-        />
-      )}
     </>
   );
 };

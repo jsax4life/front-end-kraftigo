@@ -198,6 +198,11 @@ function mapCompareItemToApplication(item: any, fallback: Application): Applicat
     description: item?.bio ?? item?.description ?? item?.reviewSnippet ?? fallback.description,
     distance: distance.distanceKm ?? fallback.distance,
     distanceLabel: distance.distanceLabel ?? fallback.distanceLabel,
+    skills:
+      (Array.isArray(item?.skills) && item.skills.filter((s: unknown): s is string => typeof s === "string")) ||
+      (Array.isArray(item?.skillTags) && item.skillTags.filter((s: unknown): s is string => typeof s === "string")) ||
+      (Array.isArray(item?.topSkills) && item.topSkills.filter((s: unknown): s is string => typeof s === "string")) ||
+      fallback.skills,
   };
 }
 
@@ -295,8 +300,6 @@ const CompareSheet = ({
     setSlots(newSlots);
     setShowFullCompare(false);
   };
-
-  const skills = ["Assembly", "Mounting"];
 
   // Use API comparison result if we have two items; else use slots (dummy/local)
   const displaySlots: [Application | null, Application | null] = (() => {
@@ -451,14 +454,18 @@ const CompareSheet = ({
                       key={i}
                       className="flex flex-wrap gap-1 justify-center content-start"
                     >
-                      {skills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="text-[11px] font-poppins text-gray-700 bg-[#F6F6F6] rounded-sm px-3 py-1.5"
-                        >
-                          {skill}
-                        </span>
-                      ))}
+                      {a.skills && a.skills.length > 0 ? (
+                        a.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="text-[11px] font-poppins text-gray-700 bg-[#F6F6F6] rounded-sm px-3 py-1.5"
+                          >
+                            {skill}
+                          </span>
+                        ))
+                      ) : (
+                        <p className="text-[14px] font-poppins text-gray-400">—</p>
+                      )}
                     </div>
                   ) : null
                 )}

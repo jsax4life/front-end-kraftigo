@@ -36,6 +36,7 @@ import {
   type FinishProfileStepId,
 } from "@/lib/krafterProfileCompletionDisplay";
 import { resolveEffectiveKycStatus } from "@/lib/api/verification";
+import { formatDistanceDisplay, readDistanceFields } from "@/utils/distance";
 
 const DashboardContent = () => {
   const router = useRouter();
@@ -109,6 +110,20 @@ const DashboardContent = () => {
       b.status === "REQUESTED",
   );
   const nextTask = upcomingTasks[0]; // Get the most recent one
+  const nextTaskCustomerName =
+    nextTask?.customerName?.trim() ||
+    (nextTask?.customer
+      ? `${nextTask.customer.firstName || ""} ${nextTask.customer.lastName || ""}`.trim()
+      : "") ||
+    "Customer";
+  const nextTaskDistance = nextTask ? formatDistanceDisplay(readDistanceFields(nextTask)) : null;
+
+  const completedCount = bookings.filter((b) => b.status === "COMPLETED").length;
+  const completionRateDisplay = bookings.length > 0 ? `${Math.round((completedCount / bookings.length) * 100)}%` : "0%";
+  const ratingDisplay =
+    (artisanProfile as { rating?: number } | null)?.rating != null && (artisanProfile as { rating?: number }).rating! > 0
+      ? (artisanProfile as { rating?: number }).rating!.toFixed(1)
+      : "—";
 
   const finishProfileSteps = buildFinishProfileSteps(profileCompletionSummary);
   const { completedStepIds, pendingStepIds } =
@@ -193,8 +208,8 @@ const DashboardContent = () => {
                   title="Tasks"
                   val={bookings.length.toString()}
                 />
-                <Card img="/star.svg" title="Rating" val="0.0" />
-                <Card img="/check.svg" title="Rate" val="0%" />
+                <Card img="/star.svg" title="Rating" val={ratingDisplay} />
+                <Card img="/check.svg" title="Rate" val={completionRateDisplay} />
               </div>
             )}
           </div>
@@ -252,12 +267,15 @@ const DashboardContent = () => {
                 </div>
                 <div className="space-y-2">
                   <p className="font-semibold text-[16px] sm:text-[18px] lg:text-[20px] font-gerat">
-                    {/* nextTask doesn't have customerName natively yet unless expanded, so mock mapping for UI for now */}
-                    {"Customer"}
+                    {nextTaskCustomerName}
                   </p>
                   <p className="flex items-center text-[14px] sm:text-[16px] font-poppins text-gray-700">
-                    {nextTask.service?.title || "Craft"}{" "}
-                    <Dot size={20} className="text-gray-400" /> 1.2 miles away
+                    {nextTask.service?.title || "Craft"}
+                    {nextTaskDistance ? (
+                      <>
+                        <Dot size={20} className="text-gray-400" /> {nextTaskDistance}
+                      </>
+                    ) : null}
                   </p>
                   <span className="flex items-center gap-2 text-[14px] sm:text-[16px] font-poppins text-gray-600">
                     <MapPin size={18} className="shrink-0" />
@@ -301,7 +319,10 @@ const DashboardContent = () => {
             <p className="font-[850] text-[18px] sm:text-[20px] lg:text-[24px] font-gerat">
               Notification
             </p>
-            <p className="text-brand-orange font-poppins text-[14px] sm:text-[16px] cursor-pointer hover:underline">
+            <p
+              onClick={() => router.push("/tasker/profile/notifications")}
+              className="text-brand-orange font-poppins text-[14px] sm:text-[16px] cursor-pointer hover:underline"
+            >
               View all
             </p>
           </div>

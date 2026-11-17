@@ -1,8 +1,6 @@
 import Image from "next/image";
-import { ArrowLeft, LogOut } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/useAuthStore";
-import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 
 const avatars = [
@@ -15,18 +13,7 @@ const avatars = [
 
 const SupportHeader = () => {
   const router = useRouter();
-  const { logout } = useAuthStore();
   const t = useTranslations("support");
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      toast.success("Logged out successfully");
-      router.push("/user/login");
-    } catch (error) {
-      toast.error("Logout failed");
-    }
-  };
 
   return (
     <div className="pt-12 pb-10 w-full bg-[#0000FF1A] px-4 sm:px-6 lg:px-8">

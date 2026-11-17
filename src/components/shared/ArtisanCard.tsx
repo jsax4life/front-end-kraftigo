@@ -32,10 +32,8 @@ interface ArtisanCardProps {
 const ArtisanCard = ({ artisan, index, onSelect, onViewProfile }: ArtisanCardProps) => {
   const openProfile = () => onViewProfile?.(artisan.id);
 
-  // Fallback skills if not provided by backend
-  const skills = artisan.skillTags && artisan.skillTags.length > 0 
-    ? artisan.skillTags 
-    : ["Gardening", "Gardening", "Gardening", "Gardening"];
+  const skills = artisan.skillTags && artisan.skillTags.length > 0 ? artisan.skillTags : [];
+  const bioText = (artisan.bio || artisan.description || "").trim();
 
   const isEven = index % 2 === 0;
   const bgColorClass = isEven ? "bg-white sm:bg-[#F9FAFB]" : "bg-[#F9FAFB] border border-[#0000001A] md:border-none rounded-none sm:rounded-md";
@@ -112,46 +110,54 @@ const ArtisanCard = ({ artisan, index, onSelect, onViewProfile }: ArtisanCardPro
           </div>
 
           {/* Desktop Bio */}
-          <p className="hidden sm:block mt-4 text-[14px] font-poppins text-[#2F2C2C] leading-relaxed line-clamp-3">
-            {artisan.bio || artisan.description || "I have six years of experience cleaning houses. My priority is to bring a good service and leave everything very clean✨. I am a reliable person, I will ensure that y..."}
-          </p>
+          {bioText && (
+            <p className="hidden sm:block mt-4 text-[14px] font-poppins text-[#2F2C2C] leading-relaxed line-clamp-3">
+              {bioText}
+            </p>
+          )}
 
           {/* Desktop Skills */}
-          <div className="hidden sm:block mt-6">
-            <p className="text-[14px] font-poppins font-bold text-[#2F2C2C] mb-2.5">Skills</p>
-            <div className="flex flex-wrap gap-2.5">
-              {skills.slice(0, 4).map((skill, idx) => (
-                <span 
-                  key={idx} 
-                  className="border border-[#FF6600] text-[#FF6600] bg-[#FF66001A] text-[14px] font-poppins px-3.5 py-1.5 rounded-full"
-                >
-                  {skill}
-                </span>
-              ))}
+          {skills.length > 0 && (
+            <div className="hidden sm:block mt-6">
+              <p className="text-[14px] font-poppins font-bold text-[#2F2C2C] mb-2.5">Skills</p>
+              <div className="flex flex-wrap gap-2.5">
+                {skills.slice(0, 4).map((skill, idx) => (
+                  <span 
+                    key={idx} 
+                    className="border border-[#FF6600] text-[#FF6600] bg-[#FF66001A] text-[14px] font-poppins px-3.5 py-1.5 rounded-full"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
       {/* Mobile Bio */}
-      <p className="sm:hidden mt-1 text-[14px] font-poppins text-[#2F2C2C] leading-relaxed line-clamp-3">
-        {artisan.bio || artisan.description || "I have six years of experience cleaning houses. My priority is to bring a good service and leave everything very clean✨. I am a reliable person, I will ensure that y..."}
-      </p>
+      {bioText && (
+        <p className="sm:hidden mt-1 text-[14px] font-poppins text-[#2F2C2C] leading-relaxed line-clamp-3">
+          {bioText}
+        </p>
+      )}
 
       {/* Mobile Skills */}
-      <div className="sm:hidden mt-2">
-        <p className="text-[15px] font-poppins font-bold text-[#2F2C2C] mb-2.5">Skills</p>
-        <div className="flex flex-wrap gap-2">
-          {skills.slice(0, 4).map((skill, idx) => (
-            <span 
-              key={idx} 
-              className="border border-[#FF6600] text-[#FF6600] bg-[#FF66001A] text-[13px] font-poppins px-3.5 py-1 rounded-full"
-            >
-              {skill}
-            </span>
-          ))}
+      {skills.length > 0 && (
+        <div className="sm:hidden mt-2">
+          <p className="text-[15px] font-poppins font-bold text-[#2F2C2C] mb-2.5">Skills</p>
+          <div className="flex flex-wrap gap-2">
+            {skills.slice(0, 4).map((skill, idx) => (
+              <span 
+                key={idx} 
+                className="border border-[#FF6600] text-[#FF6600] bg-[#FF66001A] text-[13px] font-poppins px-3.5 py-1 rounded-full"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Bottom Row (Full Width) */}
       <div className="mt-3 sm:mt-auto pt-2 sm:pt-4 flex items-center justify-between w-full gap-4">
@@ -166,7 +172,7 @@ const ArtisanCard = ({ artisan, index, onSelect, onViewProfile }: ArtisanCardPro
           }}
           className="flex-1 max-w-[220px] bg-[#FB5D00] text-white py-3.5 sm:py-3 rounded-[12px] font-poppins font-semibold text-[15px] hover:bg-[#e55500] transition-colors text-center shrink-0"
         >
-          Veiw Profile
+          View Profile
         </button>
       </div>
     </div>

@@ -89,9 +89,6 @@ const ReschedulePage = () => {
       const isSelected = selectedDate.getDate() === d && 
                          selectedDate.getMonth() === currentDate.getMonth() && 
                          selectedDate.getFullYear() === currentDate.getFullYear();
-      
-      // Mock some "highlighted" days like in screenshot (3, 9, 20 are orange-ish)
-      const isHighlighted = [3, 9, 20].includes(d) && currentDate.getMonth() === 1;
 
       days.push(
         <button
@@ -100,9 +97,7 @@ const ReschedulePage = () => {
           className={`aspect-square flex items-center justify-center text-[14px] font-poppins font-medium rounded-full transition-all ${
             isSelected
               ? "bg-blue-600 text-white" 
-              : isHighlighted 
-              ? "bg-[#FFE5D9] text-[#FF6600]"
-              : d === 1 && currentDate.getMonth() === 1 ? "bg-[#FFE5D9] text-[#FF6600]" : "text-gray-900 hover:bg-gray-100"
+              : "text-gray-900 hover:bg-gray-100"
           }`}
         >
           {d}

@@ -29,26 +29,6 @@ interface OffersModalProps {
   onMarketplacePaymentReady?: (booking: Booking) => void;
 }
 
-const mockApplications: Application[] = [
-  {
-    id: "app-1",
-    job_id: "1",
-    artisan_id: "art-1",
-    artisan_name: "Edith R.",
-    image: "/images/pro.jpg",
-    rating: 4,
-    reviews_count: 23,
-    tasks_count: 72,
-    price: formatHourlyRate(41.29),
-    status: "pending",
-    proposal_message:
-      "I have six years of experience cleaning houses. My priority is to bring a good service and leave everything very clean✨.",
-    description:
-      "I have six years of experience cleaning houses. My priority is to bring a good service and leave everything very clean✨.",
-    is_top_pro: true,
-  },
-];
-
 const OffersModal = ({ booking, onClose, onMarketplacePaymentReady }: OffersModalProps) => {
   const router = useRouter();
   const [showCompare, setShowCompare] = useState(false);
@@ -97,12 +77,7 @@ const OffersModal = ({ booking, onClose, onMarketplacePaymentReady }: OffersModa
       void loadApplicants();
       return;
     }
-    setApplications(
-      mockApplications.map((a) => ({
-        ...a,
-        job_id: booking.id,
-      })),
-    );
+    setApplications([]);
     setLoadError(null);
   }, [booking, isMarketplaceOpen, loadApplicants]);
 
@@ -119,7 +94,6 @@ const OffersModal = ({ booking, onClose, onMarketplacePaymentReady }: OffersModa
       return;
     }
     if (!booking?.id || !isMarketplaceOpen) {
-      router.push("/user/book-service/active-job?status=accepted");
       return;
     }
     setSelectingId(applicationId);

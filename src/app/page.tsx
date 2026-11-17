@@ -844,38 +844,6 @@ const HomePageContent = () => {
             </div>
           ) : null}
 
-          {/* Pros of the week */}
-          {/* {displayProsOfWeek.length > 0 ? (
-            <div className="mb-8">
-              <h2 className="text-[20px] sm:text-[20px] font-poppins font-semibold mb-4">
-                {t("prosOfWeek")}
-              </h2>
-              <div className="overflow-x-auto scrollbar-hide -mx-4 px-4">
-                <div className="flex gap-4">
-                  {displayProsOfWeek.map((pro, index) => {
-                    const raw = prosOfWeek[index];
-                    return (
-                      <ProCard
-                        key={raw?.krafterId ?? index}
-                        name={pro.name}
-                        rating={pro.rating}
-                        reviews={pro.reviews}
-                        tasks={pro.tasks}
-                        description={pro.description}
-                        price={pro.price}
-                        distance={pro.distance}
-                        image={pro.image}
-                        badge={pro.badge}
-                        badgeTitle={pro.badgeTitle ?? undefined}
-                        onViewProfile={() => openKrafterModal(pro, raw)}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          ) : null} */}
-
           {/* Upcoming Bookings */}
           {isAuthenticated && (
             <div className="mb-6">

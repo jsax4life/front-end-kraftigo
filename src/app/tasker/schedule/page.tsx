@@ -73,7 +73,6 @@ const SchedulePage = () => {
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const openedJobFromQueryRef = useRef<string | null>(null);
 
-  /* ── bookings come from the store; dummy fallback is handled inside fetchTaskerBookings ── */
   const displayBookings = bookings;
 
   // Booking dates for calendar orange highlights
