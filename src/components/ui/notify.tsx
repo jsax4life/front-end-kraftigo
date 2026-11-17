@@ -9,8 +9,8 @@ const Notify = () => {
 
   if (!latest) {
     return (
-      <div className="flex flex-col items-center justify-center py-6 text-center">
-        <Image src="/noti.svg" alt="No notifications" width={280} height={200} className="mx-auto" />
+      <div className="">
+        <Image src="/noti.svg" alt="No notifications" width={280} height={200} className="w-full h-70" />
       </div>
     );
   }

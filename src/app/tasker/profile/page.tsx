@@ -158,12 +158,7 @@ const Page = () => {
               } catch {
                 // ignore
               }
-              // Use a full-page navigation to ensure the customer route + localStorage mode takes effect.
-              if (typeof window !== "undefined") {
-                window.location.assign("/user/book-service");
-              } else {
-                router.push("/user/book-service");
-              }
+              router.push("/user/categories");
             }}
           >
             <div className="relative w-full overflow-hidden rounded-3xl border border-[#EAECF0] bg-white">

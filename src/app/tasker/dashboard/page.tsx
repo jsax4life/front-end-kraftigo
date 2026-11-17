@@ -319,12 +319,7 @@ const DashboardContent = () => {
             <p className="font-[850] text-[18px] sm:text-[20px] lg:text-[24px] font-gerat">
               Notification
             </p>
-            <p
-              onClick={() => router.push("/tasker/profile/notifications")}
-              className="text-brand-orange font-poppins text-[14px] sm:text-[16px] cursor-pointer hover:underline"
-            >
-              View all
-            </p>
+            
           </div>
           <div className="space-y-3">
             {isLoading ? <NotificationSkeleton /> : <Notify />}

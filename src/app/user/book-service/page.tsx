@@ -17,6 +17,7 @@ import { useAddressStore } from "@/store/useAddressStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useAuthPromptStore } from "@/store/useAuthPromptStore";
 import { useBookingsStore } from "@/store/useBookingsStore";
+import { getStoredAccessToken } from "@/lib/axios";
 import toast from "react-hot-toast";
 import { isDateTimeTooSoon, isSameLocalDay, minScheduleTimeInputForToday } from "@/utils/date";
 import {
@@ -65,7 +66,8 @@ const BookServicePage = () => {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isAuthenticated) {
+    // Guard against premature trigger during Zustand localStorage rehydration on full reload
+    if (!isAuthenticated && !getStoredAccessToken()) {
       openPrompt();
     }
   }, [authLoading, isAuthenticated, openPrompt]);
