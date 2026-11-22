@@ -1,32 +1,51 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import mixpanel from "@/lib/mixpanel";
+import {
+  grantAnalyticsConsent,
+  denyAnalyticsConsent,
+  restoreAnalyticsConsentFromStorage,
+  registerAnalyticsConsentDebugHelpers,
+} from "@/lib/analyticsConsent";
+import {
+  OPEN_COOKIE_SETTINGS_EVENT,
+  readStoredConsent,
+} from "@/lib/googleConsent";
 
 export default function CookieBanner() {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    // Check if the user has already consented
-    const hasConsented = localStorage.getItem("mixpanel-consent");
-    if (!hasConsented) {
+    registerAnalyticsConsentDebugHelpers();
+    const stored = readStoredConsent();
+    if (!stored) {
       setShowBanner(true);
-    } else if (hasConsented === "true") {
-      mixpanel.opt_in_tracking();
+      return;
     }
+
+    // Restore Mixpanel + Consent Mode signals; GTM loads via GoogleTagManager
+    // only when analytics was previously accepted.
+    restoreAnalyticsConsentFromStorage();
+  }, []);
+
+  useEffect(() => {
+    const onOpenSettings = () => setShowBanner(true);
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, onOpenSettings);
+    return () =>
+      window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, onOpenSettings);
   }, []);
 
   if (!showBanner) return null;
 
   const handleAccept = () => {
-    mixpanel.opt_in_tracking();
-    localStorage.setItem("mixpanel-consent", "true");
+    grantAnalyticsConsent();
     setShowBanner(false);
   };
 
   const handleDecline = () => {
-    // Mixpanel is opted out by default, so we just hide the banner
-    localStorage.setItem("mixpanel-consent", "false");
+    // Withdraw / decline: opt out Mixpanel, clear GA cookies, reload if GTM
+    // was already loaded so Basic Consent Mode fully unloads Google tags.
+    denyAnalyticsConsent({ reloadIfGtmLoaded: true });
     setShowBanner(false);
   };
 
@@ -35,17 +54,24 @@ export default function CookieBanner() {
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="text-sm">
           <p>
-            We use cookies and similar technologies to help personalize content, tailor and measure ads, and provide a better experience. By clicking accept, you agree to this, as outlined in our Cookie Policy.
+            We use cookies and similar technologies for essential site functions
+            and, if you accept, for analytics to understand how Kraftigo is used.
+            Accepting enables analytics tools such as Google Analytics (via Google
+            Tag Manager) and Mixpanel. We do not use advertising cookies unless we
+            ask for separate marketing consent later. You can decline analytics
+            cookies; essential cookies will still work.
           </p>
         </div>
         <div className="flex shrink-0 gap-3">
           <button
+            type="button"
             onClick={handleDecline}
             className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 rounded-md transition-colors"
           >
             Decline
           </button>
           <button
+            type="button"
             onClick={handleAccept}
             className="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
           >

@@ -11,6 +11,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { cookies } from "next/headers";
 import CookieBanner from "@/components/ui/CookieBanner";
 import GlobalSplashLoader from "@/components/shared/GlobalSplashLoader";
+import { buildConsentDefaultInlineScript } from "@/lib/googleConsent";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -78,6 +79,15 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
+      <head>
+        {/* Basic Consent Mode defaults only — GTM loads client-side after Accept. */}
+        <script
+          id="google-consent-default"
+          dangerouslySetInnerHTML={{
+            __html: buildConsentDefaultInlineScript(),
+          }}
+        />
+      </head>
       <body
         className={`${poppins.variable} ${local.variable} ${mabry.variable} antialiased selection:bg-brand-orange selection:text-white`}
       >
