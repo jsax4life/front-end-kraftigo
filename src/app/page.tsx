@@ -73,6 +73,40 @@ const formatScheduledAt = (iso: string) => {
   }
 };
 
+const HOME_CATEGORY_PRIORITY = [
+  "cleaning",
+  "moving help",
+  "furniture assembly",
+] as const;
+
+const HOME_CATEGORY_FALLBACK_IMAGES = [
+  "/images/home1.jpg",
+  "/images/home2.jpg",
+  "/images/home3.jpg",
+  "/images/home4.jpg",
+  "/images/home5.jpg",
+] as const;
+
+function getHomeCategoryFallbackImage(name: string, index: number): string {
+  const normalized = name.split("/")[0].trim().toLowerCase();
+  if (normalized.includes("cleaning")) {
+    return "/images/home6.jpg";
+  }
+  return HOME_CATEGORY_FALLBACK_IMAGES[
+    index % HOME_CATEGORY_FALLBACK_IMAGES.length
+  ];
+}
+
+function getHomeCategoryPriorityRank(name: string): number {
+  const normalized = name.split("/")[0].trim().toLowerCase();
+  const exactIndex = HOME_CATEGORY_PRIORITY.findIndex((p) => normalized === p);
+  if (exactIndex !== -1) return exactIndex;
+  const partialIndex = HOME_CATEGORY_PRIORITY.findIndex((p) =>
+    normalized.includes(p),
+  );
+  return partialIndex === -1 ? Number.MAX_SAFE_INTEGER : partialIndex;
+}
+
 type SearchResultRow = Record<string, unknown>;
 
 type HomeKrafterCard = {
@@ -106,10 +140,10 @@ function mapHomeKrafterToCard(
     price: formatHourlyRate(p.hourlyRate),
     distance: options?.hideDistance
       ? undefined
-      : formatDistanceDisplay(readDistanceFields(p)) ?? undefined,
+      : (formatDistanceDisplay(readDistanceFields(p)) ?? undefined),
     image: options?.useListingPlaceholder
       ? KRAFTER_LISTING_PLACEHOLDER_IMAGE
-      : normSrc(p.profilePhotoUrl) ?? KRAFTER_LISTING_PLACEHOLDER_IMAGE,
+      : (normSrc(p.profilePhotoUrl) ?? KRAFTER_LISTING_PLACEHOLDER_IMAGE),
     badge:
       pickPrimaryKrafterBadge({
         badges: p.badges,
@@ -129,7 +163,8 @@ const HomePageContent = () => {
   const { user, isAuthenticated } = useAuthStore();
   const { openPrompt } = useAuthPromptStore();
   const { customerProfile, fetchCustomerProfile } = useProfileStore();
-  const { currentLatitude, currentLongitude, selectedAddressId } = useAddressStore();
+  const { currentLatitude, currentLongitude, selectedAddressId } =
+    useAddressStore();
   const t = useTranslations("home");
   const locale = useLocale();
 
@@ -146,8 +181,12 @@ const HomePageContent = () => {
     recentSearches,
     addRecentSearch,
   } = useHomeStore();
-  const { categories: serviceCategories, skillGroups, fetchCategories, fetchSkillGroups } =
-    useServicesStore();
+  const {
+    categories: serviceCategories,
+    skillGroups,
+    fetchCategories,
+    fetchSkillGroups,
+  } = useServicesStore();
 
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -162,8 +201,11 @@ const HomePageContent = () => {
     null,
   );
   const [isLoadingKrafterProfile, setIsLoadingKrafterProfile] = useState(false);
-  const [locationOptions, setLocationOptions] = useState<KrafterLocationOption[]>([]);
-  const [selectedLocation, setSelectedLocation] = useState<KrafterLocationOption | null>(null);
+  const [locationOptions, setLocationOptions] = useState<
+    KrafterLocationOption[]
+  >([]);
+  const [selectedLocation, setSelectedLocation] =
+    useState<KrafterLocationOption | null>(null);
   const [locationKrafters, setLocationKrafters] = useState<HomeProOfWeek[]>([]);
   const [isLoadingLocations, setIsLoadingLocations] = useState(false);
   const [isLoadingLocationBrowse, setIsLoadingLocationBrowse] = useState(false);
@@ -265,33 +307,77 @@ const HomePageContent = () => {
     if (skillGroups.length === 0) {
       void fetchSkillGroups();
     }
-  }, [serviceCategories.length, skillGroups.length, fetchCategories, fetchSkillGroups]);
+  }, [
+    serviceCategories.length,
+    skillGroups.length,
+    fetchCategories,
+    fetchSkillGroups,
+  ]);
 
   // ── Derived display values ──────────────────────────────────────────────────
   const displayName = user?.firstName || "User";
   const avatar = customerProfile?.profilePhotoUrl || user?.avatar;
 
-  const rawCategories = useMemo(
-    () =>
-      apiCategories.map((c) => ({
+  const rawCategories = useMemo(() => {
+    const base = apiCategories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      imageUrl: normSrc(c.imageUrl),
+    }));
+
+    if (base.length === 0) return [];
+
+    const seenIds = new Set(base.map((c) => c.id));
+    const seenNames = new Set(
+      base.map((c) => c.name.split("/")[0].trim().toLowerCase()),
+    );
+
+    const extraPriorityCategories = serviceCategories
+      .filter((c) => {
+        if (getHomeCategoryPriorityRank(c.name) === Number.MAX_SAFE_INTEGER) {
+          return false;
+        }
+        const normalized = c.name.split("/")[0].trim().toLowerCase();
+        return !seenIds.has(c.id) && !seenNames.has(normalized);
+      })
+      .map((c) => ({
         id: c.id,
         name: c.name,
-        image: normSrc(c.imageUrl) ?? "/images/home3.jpg",
-      })),
-    [apiCategories],
-  );
+        imageUrl: normSrc(c.imageUrl),
+      }));
 
-  const categoryNames = useMemo(() => rawCategories.map((c) => c.name), [rawCategories]);
+    return [...base, ...extraPriorityCategories]
+      .sort(
+        (a, b) =>
+          getHomeCategoryPriorityRank(a.name) -
+          getHomeCategoryPriorityRank(b.name),
+      )
+      .slice(0, base.length)
+      .map((c, index) => ({
+        id: c.id,
+        name: c.name,
+        image: c.imageUrl ?? getHomeCategoryFallbackImage(c.name, index),
+      }));
+  }, [apiCategories, serviceCategories]);
+
+  const categoryNames = useMemo(
+    () => rawCategories.map((c) => c.name),
+    [rawCategories],
+  );
 
   const { translatedTexts: translatedCategories } = useTranslateContent(
     categoryNames,
-    locale
+    locale,
   );
 
-  const displayCategories = useMemo(() => rawCategories.map((c, i) => ({
-    ...c,
-    name: translatedCategories[i] || c.name,
-  })), [rawCategories, translatedCategories]);
+  const displayCategories = useMemo(
+    () =>
+      rawCategories.map((c, i) => ({
+        ...c,
+        name: translatedCategories[i] || c.name,
+      })),
+    [rawCategories, translatedCategories],
+  );
 
   /** Bookable service taxonomy — always from `GET /api/services/categories`. */
   const bookableCategories = useMemo(
@@ -312,17 +398,24 @@ const HomePageContent = () => {
     }
     setIsLoadingKrafterProfile(true);
     try {
-      const resolved = await resolveHomeKrafterDetail(pro, rawRecord, skillGroups, {
-        serviceCategories: bookableCategories,
-        latitude:
-          typeof currentLatitude === "number" && Number.isFinite(currentLatitude)
-            ? currentLatitude
-            : undefined,
-        longitude:
-          typeof currentLongitude === "number" && Number.isFinite(currentLongitude)
-            ? currentLongitude
-            : undefined,
-      });
+      const resolved = await resolveHomeKrafterDetail(
+        pro,
+        rawRecord,
+        skillGroups,
+        {
+          serviceCategories: bookableCategories,
+          latitude:
+            typeof currentLatitude === "number" &&
+            Number.isFinite(currentLatitude)
+              ? currentLatitude
+              : undefined,
+          longitude:
+            typeof currentLongitude === "number" &&
+            Number.isFinite(currentLongitude)
+              ? currentLongitude
+              : undefined,
+        },
+      );
       setSelectedKrafter(resolved);
     } catch {
       setSelectedKrafter(
@@ -342,7 +435,13 @@ const HomePageContent = () => {
     if (selectedLocation) return locationKrafters;
     if (isAuthenticated) return kraftersNearYou;
     return featuredKrafters;
-  }, [selectedLocation, locationKrafters, kraftersNearYou, featuredKrafters, isAuthenticated]);
+  }, [
+    selectedLocation,
+    locationKrafters,
+    kraftersNearYou,
+    featuredKrafters,
+    isAuthenticated,
+  ]);
 
   const rawNearYou = useMemo(() => {
     const mapNearYou = (p: HomeProOfWeek) =>
@@ -360,7 +459,13 @@ const HomePageContent = () => {
       return kraftersNearYou.map(mapNearYou);
     }
     return featuredKrafters.map(mapGuestFeatured);
-  }, [selectedLocation, locationKrafters, kraftersNearYou, featuredKrafters, isAuthenticated]);
+  }, [
+    selectedLocation,
+    locationKrafters,
+    kraftersNearYou,
+    featuredKrafters,
+    isAuthenticated,
+  ]);
 
   const rawProsOfWeek = useMemo(
     () =>
@@ -370,24 +475,34 @@ const HomePageContent = () => {
     [prosOfWeek],
   );
 
-  const allProDescriptions = useMemo(() =>
-    [...rawNearYou, ...rawProsOfWeek].map((p) => p.description),
-  [rawNearYou, rawProsOfWeek]);
+  const allProDescriptions = useMemo(
+    () => [...rawNearYou, ...rawProsOfWeek].map((p) => p.description),
+    [rawNearYou, rawProsOfWeek],
+  );
 
   const { translatedTexts: translatedProDescriptions } = useTranslateContent(
     allProDescriptions,
-    locale
+    locale,
   );
 
-  const displayNearYouKrafters = useMemo(() => rawNearYou.map((p, i) => ({
-    ...p,
-    description: translatedProDescriptions[i] || p.description,
-  })), [rawNearYou, translatedProDescriptions]);
+  const displayNearYouKrafters = useMemo(
+    () =>
+      rawNearYou.map((p, i) => ({
+        ...p,
+        description: translatedProDescriptions[i] || p.description,
+      })),
+    [rawNearYou, translatedProDescriptions],
+  );
 
-  const displayProsOfWeek = useMemo(() => rawProsOfWeek.map((p, i) => ({
-    ...p,
-    description: translatedProDescriptions[rawNearYou.length + i] || p.description,
-  })), [rawProsOfWeek, rawNearYou.length, translatedProDescriptions]);
+  const displayProsOfWeek = useMemo(
+    () =>
+      rawProsOfWeek.map((p, i) => ({
+        ...p,
+        description:
+          translatedProDescriptions[rawNearYou.length + i] || p.description,
+      })),
+    [rawProsOfWeek, rawNearYou.length, translatedProDescriptions],
+  );
 
   const showLocationFilter =
     isAuthenticated && (isLoadingLocations || locationOptions.length > 0);
@@ -560,22 +675,22 @@ const HomePageContent = () => {
               </div>
               {isAuthenticated && (
                 <div
-                className="border-2 border-dashed border-brand-orange rounded-full w-20 h-20  flex items-center justify-center cursor-pointer shrink-0"
-                onClick={() => handleProtectedAction("/user/profile")}
-                 >
-                <div className="relative w-17.5 h-17.5 rounded-full overflow-hidden bg-gray-50 flex items-center justify-center shadow-sm">
-                  {avatar ? (
-                    <Image
-                      src={avatar}
-                      alt="profile"
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <User size={32} className="text-gray-300" />
-                  )}
+                  className="border-2 border-dashed border-brand-orange rounded-full w-20 h-20  flex items-center justify-center cursor-pointer shrink-0"
+                  onClick={() => handleProtectedAction("/user/profile")}
+                >
+                  <div className="relative w-17.5 h-17.5 rounded-full overflow-hidden bg-gray-50 flex items-center justify-center shadow-sm">
+                    {avatar ? (
+                      <Image
+                        src={avatar}
+                        alt="profile"
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <User size={32} className="text-gray-300" />
+                    )}
+                  </div>
                 </div>
-              </div>
               )}
             </div>
 
@@ -601,18 +716,18 @@ const HomePageContent = () => {
               <p className="text-[12px]">{t("popularSearches")}</p>
               <div className="flex items-center gap-2 flex-wrap justify-center">
                 {displayCategories.slice(0, 4).map((category) => (
-                    <button
-                      key={category.id || category.name}
-                      onClick={() =>
-                        handleProtectedAction(
-                          buildCategoryBookingUrl(category.id, category.name),
-                        )
-                      }
-                      className="bg-[#F6F6F6] rounded-md px-1.5 py-0.5 text-[12px] hover:bg-brand-orange hover:text-white transition-colors cursor-pointer"
-                    >
-                      {category.name.split("/")[0].trim()}
-                    </button>
-                  ))}
+                  <button
+                    key={category.id || category.name}
+                    onClick={() =>
+                      handleProtectedAction(
+                        buildCategoryBookingUrl(category.id, category.name),
+                      )
+                    }
+                    className="bg-[#F6F6F6] rounded-md px-1.5 py-0.5 text-[12px] hover:bg-brand-orange hover:text-white transition-colors cursor-pointer"
+                  >
+                    {category.name.split("/")[0].trim()}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -640,22 +755,22 @@ const HomePageContent = () => {
               {/* Avatar with Dashed Border */}
               {isAuthenticated && (
                 <div
-              className="border-2 border-dashed border-brand-orange rounded-full w-17 h-17  flex items-center justify-center cursor-pointer shrink-0"
-              onClick={() => handleProtectedAction("/user/profile")}
-              >
-                <div className="relative w-[60px] h-[60px]  rounded-full overflow-hidden bg-gray-50 flex items-center justify-center shadow-sm">
-                  {avatar ? (
-                    <Image
-                      src={avatar}
-                      alt="profile"
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <User size={32} className="text-gray-300" />
-                  )}
+                  className="border-2 border-dashed border-brand-orange rounded-full w-17 h-17  flex items-center justify-center cursor-pointer shrink-0"
+                  onClick={() => handleProtectedAction("/user/profile")}
+                >
+                  <div className="relative w-15 h-15  rounded-full overflow-hidden bg-gray-50 flex items-center justify-center shadow-sm">
+                    {avatar ? (
+                      <Image
+                        src={avatar}
+                        alt="profile"
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <User size={32} className="text-gray-300" />
+                    )}
+                  </div>
                 </div>
-              </div>
               )}
 
               {/* Greetings and Title */}
@@ -664,7 +779,8 @@ const HomePageContent = () => {
                 Hello <span className="text-[#1D2939] font-bold">{displayName}</span> 👋
               </p> */}
                 <h1 className="text-[36px] sm:text-[36px] lg:text-[42px] font-gerat font-[850] leading-tight text-[#1D2939]">
-                  {t("greetingMobile1")} <br className="sm:hidden" /> {t("greetingMobile2")}
+                  {t("greetingMobile1")} <br className="sm:hidden" />{" "}
+                  {t("greetingMobile2")}
                 </h1>
               </div>
             </div>
@@ -777,7 +893,8 @@ const HomePageContent = () => {
                 </div>
               ) : null}
 
-              {isLoadingLocationBrowse || (isLoading && !hasFetched && !selectedLocation) ? (
+              {isLoadingLocationBrowse ||
+              (isLoading && !hasFetched && !selectedLocation) ? (
                 <div className="flex gap-4">
                   {[...Array(2)].map((_, i) => (
                     <div
@@ -811,7 +928,9 @@ const HomePageContent = () => {
                           distance={pro.distance}
                           image={pro.image}
                           badge={pro.badge}
-                          badgeTitle={"badgeTitle" in pro ? pro.badgeTitle : undefined}
+                          badgeTitle={
+                            "badgeTitle" in pro ? pro.badgeTitle : undefined
+                          }
                           onViewProfile={() => openKrafterModal(pro, raw)}
                         />
                       );
@@ -834,7 +953,9 @@ const HomePageContent = () => {
                         distance={pro.distance}
                         image={pro.image}
                         badge={pro.badge}
-                        badgeTitle={"badgeTitle" in pro ? pro.badgeTitle : undefined}
+                        badgeTitle={
+                          "badgeTitle" in pro ? pro.badgeTitle : undefined
+                        }
                         onViewProfile={() => openKrafterModal(pro, raw)}
                       />
                     );
@@ -876,7 +997,10 @@ const HomePageContent = () => {
                             </h3>
                             <div className="space-y-1 text-[14px] sm:text-[13px] text-gray-700 font-poppins">
                               <div className="flex items-start gap-2 flex-wrap">
-                                <MapPin size={14} className="text-gray-500 shrink-0 mt-0.5" />
+                                <MapPin
+                                  size={14}
+                                  className="text-gray-500 shrink-0 mt-0.5"
+                                />
                                 <span>{booking.addressSummary}</span>
                                 {booking.krafter ? (
                                   <DistanceBadge
@@ -947,7 +1071,10 @@ const HomePageContent = () => {
         >
           <div
             className="flex flex-col flex-1 min-h-0 p-4 pt-6 max-w-4xl mx-auto w-full"
-            style={{ animation: "searchSheetIn 380ms cubic-bezier(0.32, 0.72, 0, 1) forwards" }}
+            style={{
+              animation:
+                "searchSheetIn 380ms cubic-bezier(0.32, 0.72, 0, 1) forwards",
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative mb-6 shrink-0">
@@ -969,7 +1096,12 @@ const HomePageContent = () => {
                 aria-label="Close search"
               >
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                  <path d="M1 1l16 16M17 1L1 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                  <path
+                    d="M1 1l16 16M17 1L1 17"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </button>
             </div>
@@ -1065,8 +1197,10 @@ const HomePageContent = () => {
                                 key={index}
                                 onClick={() => {
                                   addRecentSearch(categoryName);
-                                  const extraParams: Record<string, string> = {};
-                                  if (serviceId) extraParams.serviceId = serviceId;
+                                  const extraParams: Record<string, string> =
+                                    {};
+                                  if (serviceId)
+                                    extraParams.serviceId = serviceId;
                                   handleProtectedAction(
                                     buildCategoryBookingUrl(
                                       categoryId,
@@ -1100,7 +1234,9 @@ const HomePageContent = () => {
                                   <p className="text-[12px] font-poppins text-brand-orange mt-0.5">
                                     {price != null
                                       ? `${formatMoney(price)}${
-                                          priceType === "HOURLY" ? "/hr" : " flat"
+                                          priceType === "HOURLY"
+                                            ? "/hr"
+                                            : " flat"
                                         }`
                                       : "—"}
                                     {durationMinutes
@@ -1216,7 +1352,9 @@ const HomePageContent = () => {
                 // Recents Section
                 <div className="bg-white rounded-2xl p-4 shadow-lg border border-[#0000001A]">
                   <h3 className="text-[12px] font-poppins font-semibold mb-3 text-[#00000066]">
-                    {recentSearches.length > 0 ? t("recents") : t("popularSearches")}
+                    {recentSearches.length > 0
+                      ? t("recents")
+                      : t("popularSearches")}
                   </h3>
                   <div>
                     {recentSearches.length > 0 ? (
@@ -1238,22 +1376,24 @@ const HomePageContent = () => {
                       ))
                     ) : (
                       <>
-                        {["Cleaning", "Home repairs", "Gardening"].map((term, index) => (
-                          <button
-                            key={index}
-                            onClick={() => {
-                              setSearchQuery(term);
-                            }}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
-                          >
-                            <div className="bg-gray-100 text-gray-500 w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
-                              <Search size={20} />
-                            </div>
-                            <span className="text-[14px] font-poppins text-gray-800">
-                              {term}
-                            </span>
-                          </button>
-                        ))}
+                        {["Cleaning", "Home repairs", "Gardening"].map(
+                          (term, index) => (
+                            <button
+                              key={index}
+                              onClick={() => {
+                                setSearchQuery(term);
+                              }}
+                              className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                            >
+                              <div className="bg-gray-100 text-gray-500 w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+                                <Search size={20} />
+                              </div>
+                              <span className="text-[14px] font-poppins text-gray-800">
+                                {term}
+                              </span>
+                            </button>
+                          ),
+                        )}
                       </>
                     )}
                   </div>
@@ -1295,7 +1435,11 @@ const HomePageContent = () => {
             }
             setSelectedKrafter(null);
             handleProtectedAction(
-              buildDirectKrafterBookServiceUrl(id, offering, selectedKrafter ?? undefined),
+              buildDirectKrafterBookServiceUrl(
+                id,
+                offering,
+                selectedKrafter ?? undefined,
+              ),
             );
           }}
         />
