@@ -1,4 +1,5 @@
 import mixpanel from 'mixpanel-browser';
+import { CONSENT_STORAGE_KEY } from '@/lib/googleConsent';
 
 const MIXPANEL_TOKEN = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
 const mixpanelEnabled = Boolean(MIXPANEL_TOKEN);
@@ -20,9 +21,19 @@ export function isMixpanelEnabled(): boolean {
   return mixpanelEnabled;
 }
 
-/** Safe identify — no-op when Mixpanel is not configured (avoids breaking auth flows). */
+/** True only when the user accepted analytics (same key as the cookie banner). */
+function hasAnalyticsConsentStored(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(CONSENT_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/** Safe identify — no-op when Mixpanel is not configured or analytics declined. */
 export function identifyMixpanelUser(userId: string): void {
-  if (!mixpanelEnabled || !userId.trim()) return;
+  if (!mixpanelEnabled || !userId.trim() || !hasAnalyticsConsentStored()) return;
   try {
     mixpanel.identify(userId);
   } catch (error) {
@@ -32,12 +43,12 @@ export function identifyMixpanelUser(userId: string): void {
   }
 }
 
-/** Safe track — no-op when Mixpanel is not configured. */
+/** Safe track — no-op when Mixpanel is not configured or analytics declined. */
 export function trackMixpanelEvent(
   event: string,
   properties?: Record<string, unknown>,
 ): void {
-  if (!mixpanelEnabled || !event.trim()) return;
+  if (!mixpanelEnabled || !event.trim() || !hasAnalyticsConsentStored()) return;
   try {
     mixpanel.track(event, properties);
   } catch (error) {
