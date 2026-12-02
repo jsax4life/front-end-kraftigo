@@ -9,7 +9,7 @@ export default function HomeKrafterBanner() {
 
   return (
     <Image
-      src="/annc.svg"
+      src="/images/ban2.png"
       alt={buttonLabel}
       width={400}
       height={186}

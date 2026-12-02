@@ -1,9 +1,7 @@
 "use client";
 
-import { ArrowLeft, LogOut } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/useAuthStore";
-import toast from "react-hot-toast";
 
 interface HeaderProps {
   title?: string;
@@ -16,12 +14,10 @@ interface HeaderProps {
 const Header = ({ 
   title, 
   showBack = true, 
-  showLogout = true, 
   onBack,
   rightElement 
 }: HeaderProps) => {
   const router = useRouter();
-  const { logout } = useAuthStore();
 
   const handleBack = () => {
     if (onBack) {
@@ -31,15 +27,6 @@ const Header = ({
     }
   };
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      toast.success("Logged out successfully");
-      router.push("/user/login");
-    } catch (error) {
-      toast.error("Logout failed");
-    }
-  };
 
   return (
     <div className="w-full flex items-center justify-between py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-[#0000000D]">
@@ -60,21 +47,7 @@ const Header = ({
         </h1>
       )}
 
-      <div className="flex-1 flex items-center justify-end">
-        {rightElement ? (
-          rightElement
-        ) : (
-          showLogout && (
-            <button 
-              onClick={handleLogout}
-              className="p-2 hover:bg-red-50 rounded-full transition-colors text-[#F04438] cursor-pointer"
-              title="Sign Out"
-            >
-              <LogOut size={24} />
-            </button>
-          )
-        )}
-      </div>
+      <div className="flex-1 flex items-center justify-end"></div>
     </div>
   );
 };

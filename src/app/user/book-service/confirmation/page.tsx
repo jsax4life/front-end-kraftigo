@@ -256,7 +256,7 @@ const ConfirmationContent = () => {
               <div className="relative">
                 <Image
                   src={artisanImage}
-                  alt="Edith Ropalanum"
+                  alt={searchParams.get("artisanName") || "Krafter"}
                   width={60}
                   height={60}
                   className="w-20 h-20 rounded-lg object-cover"

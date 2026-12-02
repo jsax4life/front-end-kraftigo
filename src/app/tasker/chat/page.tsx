@@ -73,7 +73,7 @@ const ChatPageContent = () => {
         const fallbacks = {
           otherUserId: userId.trim(),
           displayName: name.trim(),
-          displayAvatar: "/images/abt.jpg",
+          displayAvatar: "/images/pro.jpg",
         };
 
         if (conversationIdParam) {
@@ -94,12 +94,12 @@ const ChatPageContent = () => {
               bookingId: bookingId.trim(),
               otherUserId: userId.trim(),
               displayName: name.trim(),
-              displayAvatar: "/images/abt.jpg",
+              displayAvatar: "/images/pro.jpg",
             })
           : await store.ensureChatConversationForParticipant({
               otherUserId: userId.trim(),
               displayName: name.trim(),
-              displayAvatar: "/images/abt.jpg",
+              displayAvatar: "/images/pro.jpg",
             });
         if (cancelled) return;
         if (conv) {
@@ -155,7 +155,7 @@ const ChatPageContent = () => {
 
   return (
     <main className="min-h-screen bg-white pb-24">
-      <Header title="Customer Messages" showLogout={true} showBack={false} />
+      <Header title="Customer Messages" showBack={false} />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         {deepLinkBusy && (

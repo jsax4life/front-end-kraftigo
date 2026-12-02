@@ -144,9 +144,6 @@ const Page = () => {
           <div className="space-y-1">
             <p className="text-[14px] font-poppins text-[#667085]">Wallet</p>
             <h3 className="text-[22px] font-gerat font-bold text-[#1D2939] leading-tight">Open earnings</h3>
-            <p className="text-[12px] font-poppins text-[#98A2B3]">
-              Available, hold, dispute freeze, and recovery debt come from the wallet API — not from completed jobs.
-            </p>
           </div>
         </button>
 
@@ -161,19 +158,14 @@ const Page = () => {
               } catch {
                 // ignore
               }
-              // Use a full-page navigation to ensure the customer route + localStorage mode takes effect.
-              if (typeof window !== "undefined") {
-                window.location.assign("/user/book-service");
-              } else {
-                router.push("/user/book-service");
-              }
+              router.push("/user/categories");
             }}
           >
             <div className="relative w-full overflow-hidden rounded-3xl border border-[#EAECF0] bg-white">
               <Image
-                src="/switch-to-kraftigo-user.png"
+                src="/images/ban3.png"
                 alt="Switch to Kraftigo User"
-                width={600}
+                width={700}
                 height={180}
                 className="w-full h-auto object-cover"
               />
@@ -196,7 +188,7 @@ const Page = () => {
                 label="Work Eligibility"
                 onClick={() => router.push("/krafter/profile-completion?skipIntro=1")}
               />
-              <SettingsRow icon={Target} label="Work Preferences" onClick={() => {}} />
+              <SettingsRow icon={Target} label="Work Preferences" onClick={() => {router.push("/tasker/profile/edit") }} />
             </div>
           </div>
 
@@ -214,8 +206,8 @@ const Page = () => {
             <h5 className="text-[14px] font-gerat font-bold text-[#1D2939] px-2 mb-4">Account & Support</h5>
             <div className="bg-white border border-[#F2F4F7] rounded-3xl overflow-hidden shadow-sm">
               <SettingsRow icon={Bell} label="Notifications" onClick={() => router.push("/tasker/profile/notifications")} />
-              <SettingsRow icon={Languages} label="Language" onClick={() => {}} />
-              <SettingsRow icon={HelpCircle} label="Help Center" onClick={() => {}} />
+              <SettingsRow icon={Languages} label="Language" onClick={() => router.push("/tasker/profile/language")} />
+              <SettingsRow icon={HelpCircle} label="Help Center" onClick={() => {window.location.href = "mailto:support@kraftigo.com"}} />
               <SettingsRow icon={UserX} label="Close Account" onClick={() => setDeleteModalOpen(true)} />
             </div>
           </div>

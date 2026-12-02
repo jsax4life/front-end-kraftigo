@@ -289,12 +289,6 @@ const Page = () => {
                   (typeof cardData?.number === "string" ? cardData.number.slice(-4) : undefined) ||
                   (typeof methodLoose.cardLast4 === "string" ? methodLoose.cardLast4 : undefined) ||
                   "****";
-                // const holderName =
-                //   cardData?.holder ||
-                //   cardData?.name ||
-                //   (method as any).name ||
-                //   (method as any).billingDetails?.name ||
-                //   "John Doe";
 
                 // 2. Determine the Title based on the payment type
                 let methodTitle = "Debit/Credit Card";

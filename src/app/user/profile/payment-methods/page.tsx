@@ -12,7 +12,7 @@ import type { Address } from "@/types";
 import PaymentFlowModal from "@/components/shared/PaymentFlowModal";
 import { useTranslations } from "next-intl";
 
-type Screen = 'list' | 'choice' | 'card-form' | 'sepa-form' | 'paypal' | 'edit-card' | 'address-form';
+type Screen = 'list' | 'edit-card' | 'address-form';
 const DEFAULT_ADDRESS_DATA = { name: "", details: "", zip: "", city: "Berlin", country: "Germany" };
 
 const toAddressFormData = (address?: Address | null) =>
@@ -99,7 +99,6 @@ const PaymentMethodsPage = () => {
   const editingCard = readMethodCard(editingMethod);
 
   // Form states
-  const [cardData, setCardData] = useState({ number: "", expires: "", cv: "", name: "", zip: "", country: "Germany" });
   const [addressData, setAddressData] = useState({ ...DEFAULT_ADDRESS_DATA });
 
   const openNewAddressForm = () => {
@@ -167,12 +166,12 @@ const PaymentMethodsPage = () => {
 
       {/* List Screen */}
       {currentScreen === "list" && (
-        <div className="px-6 pt-16 flex flex-col min-h-screen animate-in fade-in duration-300">
-          <div className="flex flex-col gap-6 mb-10">
-            <button onClick={handleBack} className="p-2 -ml-2 w-fit">
+        <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col min-h-screen animate-in fade-in duration-300">
+          <div className="flex flex-col gap-6 mb-8">
+            <button onClick={handleBack} className="p-2 -ml-2 w-fit hover:bg-gray-100 rounded-full transition-colors">
               <ArrowLeft size={24} className="text-[#1D2939]" />
             </button>
-            <h1 className="text-[20px] font-gerat font-[850] text-black/80 tracking-[-0.03em] capitalize">
+            <h1 className="text-[20px] sm:text-[24px] font-gerat font-[850] text-black/80 tracking-[-0.03em] capitalize">
               {t("title")}
             </h1>
           </div>
@@ -329,354 +328,13 @@ const PaymentMethodsPage = () => {
         />
       )}
 
-      {/* Choice Overlay */}
-      {currentScreen === "choice" && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/30 animate-in fade-in duration-300">
-          <div className="bg-white rounded-t-[12px] w-full max-h-[85vh] overflow-y-auto px-6 pt-10 pb-12 animate-in slide-in-from-bottom duration-400">
-            <div className="flex items-center justify-between mb-10">
-              <h1 className="text-[20px] font-medium text-black/80 tracking-[-0.03em]">
-                {t("addPaymentMethod")}
-              </h1>
-              <button
-                onClick={handleBack}
-                className="p-2 border-[3.7px] border-[#9D9D9D] rounded-full"
-              >
-                <X size={16} className="text-[#9D9D9D]" />
-              </button>
-            </div>
 
-            <div className="space-y-3">
-              <PaymentOption
-                label={t("debitCreditCard")}
-                onClick={() => setCurrentScreen("card-form")}
-              />
-              <PaymentOption
-                label={t("sepaDirectDebit")}
-                onClick={() => setCurrentScreen("sepa-form")}
-              />
-              <PaymentOption
-                label={t("paypal")}
-                onClick={() => setCurrentScreen("paypal")}
-              />
-              <PaymentOption label={t("googlePay")} onClick={() => { }}>
-                <div className="flex items-center gap-3">
-                  <Image
-                    src="/google2.svg"
-                    alt="Google Pay"
-                    width={56}
-                    height={22}
-                    className="grayscale opacity-60 h-auto"
-                  />
-                </div>
-              </PaymentOption>
-            </div>
 
-            <div className="mt-48 flex flex-col items-center gap-2 text-center">
-              <div className="flex items-center gap-2 mb-1">
-                <Lock size={18} className="text-black/70" />
-                <p className="text-[12px] text-black/80 leading-[18px] max-w-[248px]">
-                  {t("encryptionInfo")}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Card Form Screen */}
-      {currentScreen === "card-form" && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/30">
-          <div className="bg-white rounded-t-[12px] w-full h-[90vh] overflow-y-auto px-6 pt-10 pb-12 animate-in slide-in-from-bottom duration-400">
-            <div className="flex items-center justify-between mb-8">
-              <h1 className="text-[20px] font-medium text-black/80 tracking-[-0.03em]">
-                {t("addDebitCreditCard")}
-              </h1>
-              <button
-                onClick={handleBack}
-                className="p-2 border-[3.7px] border-[#9D9D9D] rounded-full"
-              >
-                <X size={16} className="text-[#9D9D9D]" />
-              </button>
-            </div>
-
-            <form
-              className="space-y-8"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setCurrentScreen("list");
-                toast.success(t("cardAdded"));
-                await fetchSavedMethods();
-              }}
-            >
-              <div className="space-y-4">
-                <label className="block text-[12px] font-bold text-black/80">
-                  {t("paymentMethodLabel")}
-                </label>
-                <div className="flex flex-col bg-[#F6F6F6] border border-black/10 rounded-[8px] overflow-hidden">
-                  <div className="flex items-center justify-between px-3 h-[47px] border-b border-black/10">
-                    <span className="text-[14px] font-bold text-black/70 w-[94px]">
-                      {t("number")}
-                    </span>
-                    <input
-                      type="text"
-                      placeholder={t("required")}
-                      className="bg-transparent border-none outline-none text-[14px] text-black/80 flex-1 placeholder:text-black/30"
-                      value={cardData.number}
-                      onChange={(e) => setCardData({ ...cardData, number: e.target.value })}
-                    />
-                    <Camera size={18} className="text-black/60" />
-                  </div>
-                  <div className="flex items-center px-3 h-[47px] border-b border-black/10">
-                    <span className="text-[14px] font-bold text-black/70 w-[94px]">
-                      {t("expires")}
-                    </span>
-                    <input
-                      type="text"
-                      placeholder={t("mmYyyy")}
-                      className="bg-transparent border-none outline-none text-[14px] text-black/80 flex-1 placeholder:text-black/30"
-                      value={cardData.expires}
-                      onChange={(e) => setCardData({ ...cardData, expires: e.target.value })}
-                    />
-                  </div>
-                  <div className="flex items-center px-3 h-[47px]">
-                    <span className="text-[14px] font-bold text-black/70 w-[94px]">
-                      {t("cv")}
-                    </span>
-                    <input
-                      type="text"
-                      placeholder={t("securityCode")}
-                      className="bg-transparent border-none outline-none text-[14px] text-black/80 flex-1 placeholder:text-black/30"
-                      value={cardData.cv}
-                      onChange={(e) => setCardData({ ...cardData, cv: e.target.value })}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <label className="block text-[14px] font-bold text-black/80">
-                  {t("billingName")}
-                </label>
-                <input
-                  type="text"
-                  placeholder={t("fullName")}
-                  className="w-full bg-[#F6F6F6] border border-black/10 rounded-[12px] px-4 py-[15px] outline-none text-[14px] text-black/80 placeholder:text-[#ABAFB1]"
-                  value={cardData.name}
-                  onChange={(e) => setCardData({ ...cardData, name: e.target.value })}
-                />
-              </div>
-
-              <div className="space-y-4">
-                <label className="block text-[14px] font-bold text-black/80">
-                  {t("billingAddress")}
-                </label>
-                <div className="space-y-3">
-                  <div className="flex flex-col gap-2">
-                    <span className="text-[14px] text-black/60 ml-1">
-                      {t("postCode")}
-                    </span>
-                    <input
-                      type="text"
-                      placeholder={t("postCode")}
-                      className="w-full bg-[#F6F6F6] border border-black/10 rounded-[12px] px-4 py-[15px] outline-none text-[14px] text-black/80 placeholder:text-[#ABAFB1]"
-                      value={cardData.zip}
-                      onChange={(e) => setCardData({ ...cardData, zip: e.target.value })}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <span className="text-[14px] text-black/60 ml-1">
-                      {t("countryRegion")}
-                    </span>
-                    <div className="bg-[#F6F6F6] border border-black/10 rounded-[12px] px-4 py-[15px] flex items-center justify-between">
-                      <span className="text-[14px] text-black/80">{cardData.country}</span>
-                      <ChevronRight size={18} className="text-black/40" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className={`w-full h-[52px] rounded-[12px] text-white font-bold text-[14px] mt-8 transition-colors ${cardData.number && cardData.expires && cardData.cv ? "bg-[#0000FF]" : "bg-[#919191]"
-                  }`}
-              >
-                {t("done")}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* SEPA Form Screen */}
-      {currentScreen === "sepa-form" && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/30">
-          <div className="bg-white rounded-t-[12px] w-full h-[90vh] overflow-y-auto px-6 pt-10 pb-12 animate-in slide-in-from-bottom duration-400">
-            <div className="flex items-center justify-between mb-8">
-              <h1 className="text-[20px] font-medium text-black/80 tracking-[-0.03em]">
-                {t("addSepaDirectDebit")}
-              </h1>
-              <button
-                onClick={handleBack}
-                className="p-2 border-[3.7px] border-[#9D9D9D] rounded-full"
-              >
-                <X size={16} className="text-[#9D9D9D]" />
-              </button>
-            </div>
-
-            <form className="space-y-6">
-              <div className="space-y-4">
-                <div className="flex flex-col gap-2">
-                  <span className="text-[14px] text-black/60 ml-1">
-                    {t("firstName")}
-                  </span>
-                  <input
-                    type="text"
-                    placeholder={t("firstName")}
-                    className="w-full bg-[#F6F6F6] border border-black/10 rounded-[12px] px-4 py-[15px] outline-none text-[14px] text-black/80 placeholder:text-[#ABAFB1]"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <span className="text-[14px] text-black/60 ml-1">
-                    {t("lastName")}
-                  </span>
-                  <input
-                    type="text"
-                    placeholder={t("lastName")}
-                    className="w-full bg-[#F6F6F6] border border-black/10 rounded-[12px] px-4 py-[15px] outline-none text-[14px] text-black/80 placeholder:text-[#ABAFB1]"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <span className="text-[14px] text-black/60 ml-1">{t("iban")}</span>
-                  <input
-                    type="text"
-                    placeholder={t("iban")}
-                    className="w-full bg-[#F6F6F6] border border-black/10 rounded-[12px] px-4 py-[15px] outline-none text-[14px] text-black/80 placeholder:text-[#ABAFB1]"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 py-2">
-                <div className="w-5 h-5 rounded-[6px] border border-orange-500 bg-white flex items-center justify-center shrink-0 mt-1">
-                  <div className="w-3 h-3 bg-orange-500 rounded-sm" />
-                </div>
-                <p className="text-[14px] text-[#2B2F32] leading-[21px]">
-                  {t("sepaConfirm")}
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <label className="block text-[14px] font-bold text-black/80">
-                  {t("billingAddress")}
-                </label>
-                <div className="space-y-3">
-                  <div className="flex flex-col gap-2">
-                    <span className="text-[14px] text-black/60 ml-1">
-                      {t("postCode")}
-                    </span>
-                    <input
-                      type="text"
-                      placeholder={t("postCode")}
-                      className="w-full bg-[#F6F6F6] border border-black/10 rounded-[12px] px-4 py-[15px] outline-none text-[14px] text-black/80 placeholder:text-[#ABAFB1]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <span className="text-[14px] text-black/60 ml-1">
-                      Country/Region
-                    </span>
-                    <div className="bg-[#F6F6F6] border border-black/10 rounded-[12px] px-4 py-[15px] flex items-center justify-between">
-                      <span className="text-[14px] text-black/80">Germany</span>
-                      <ChevronRight size={18} className="text-black/40" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrentScreen("list");
-                  toast.success(t("sepaAdded"));
-                }}
-                className="w-full h-[52px] bg-[#0000FF] rounded-[12px] text-white font-bold text-[14px] mt-8"
-              >
-                {t("done")}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* PayPal Screen */}
-      {currentScreen === "paypal" && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/30 animate-in fade-in duration-300">
-          <div className="bg-white rounded-t-[12px] w-full h-[88vh] overflow-y-auto px-6 pt-10 pb-12 animate-in slide-in-from-bottom duration-400">
-            <div className="flex items-center justify-between mb-20">
-              <h1 className="text-[20px] font-medium text-black/80 tracking-[-0.03em] mx-auto">
-                {t("connectPaypal")}
-              </h1>
-              <button
-                onClick={handleBack}
-                className="p-2 border-[3.7px] border-[#9D9D9D] rounded-full absolute right-6"
-              >
-                <X size={16} className="text-[#9D9D9D]" />
-              </button>
-            </div>
-
-            <div className="flex flex-col items-center justify-center flex-1 -mt-10">
-              {/* Kraftigo Logo */}
-              <div className="flex items-center gap-1 mb-2">
-                <span className="text-[28px] font-gerat font-black text-[#FF6600] tracking-tight">
-                  kraftig
-                </span>
-                <div className="relative mt-2">
-                  <div className="w-5 h-5 bg-[#FF6600] rounded-full flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 bg-white rounded-full" />
-                  </div>
-                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 flex gap-0.5">
-                    <div className="w-1 h-1 bg-[#FF6600] rounded-full" />
-                    <div className="w-1 h-1 bg-[#FF6600] rounded-full" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Connecting Line */}
-              <div className="h-16 w-[2px] border-l-[2px] border-dashed border-orange-500/40 relative my-4">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-[2px] border-orange-500 bg-white flex items-center justify-center">
-                  <div className="w-2.5 h-2.5 bg-orange-500 rounded-full" />
-                </div>
-              </div>
-
-              {/* PayPal Logo */}
-              <div className="mb-10">
-                <Image
-                  src="/paypal.svg"
-                  alt="PayPal"
-                  width={110}
-                  height={30}
-                  className="h-auto"
-                />
-              </div>
-
-              <p className="text-[12px] font-poppins text-black/40 mt-6">{t("launchingPaypal")}</p>
-            </div>
-
-            <button
-              onClick={() => {
-                setCurrentScreen("list");
-                toast.success(t("paypalConnected"));
-              }}
-              className="w-full h-[52px] bg-[#0070BA] rounded-[12px] text-white font-bold text-[14px] mt-auto active:scale-95 transition-transform"
-            >
-              {t("loginToPaypal")}
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Edit Card Screen */}
       {currentScreen === "edit-card" && editingMethod && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/30">
-          <div className="bg-white rounded-t-[12px] w-full h-[90vh] overflow-y-auto px-6 pt-10 pb-12 animate-in slide-in-from-bottom duration-400">
+        <div className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center bg-black/30 p-0 sm:p-4 animate-in fade-in duration-300">
+          <div className="bg-white rounded-t-[20px] sm:rounded-[20px] w-full sm:max-w-lg h-[90vh] sm:h-auto sm:max-h-[85vh] overflow-y-auto px-6 pt-10 pb-12 animate-in slide-in-from-bottom duration-400">
             <div className="flex items-center justify-between mb-8">
               <h1 className="text-[20px] font-medium text-black/80 tracking-[-0.03em]">
                 {t("editPaymentMethod")}
@@ -817,8 +475,8 @@ const PaymentMethodsPage = () => {
 
       {/* Address Form Screen */}
       {currentScreen === "address-form" && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/30">
-          <div className="bg-white rounded-t-[12px] w-full h-[90vh] overflow-y-auto px-6 pt-10 pb-12 animate-in slide-in-from-bottom duration-400">
+        <div className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center bg-black/30 p-0 sm:p-4 animate-in fade-in duration-300">
+          <div className="bg-white rounded-t-[20px] sm:rounded-[20px] w-full sm:max-w-lg h-[90vh] sm:h-auto sm:max-h-[85vh] overflow-y-auto px-6 pt-10 pb-12 animate-in slide-in-from-bottom duration-400">
             <div className="flex items-center justify-between mb-8">
               <h1 className="text-[20px] font-medium text-black/80 tracking-[-0.03em]">
                 {editingAddress ? t("editSavedAddress") : t("addSavedAddress")}
@@ -920,24 +578,5 @@ const PaymentMethodsPage = () => {
   );
 };
 
-const PaymentOption = ({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children?: React.ReactNode;
-}) => (
-  <button
-    onClick={onClick}
-    className="w-full flex items-center justify-between p-[18px_15px] bg-[#F6F6F6] border border-black/10 rounded-[12px] hover:bg-gray-100 transition-colors"
-  >
-    <div className="text-[14px] font-poppins text-black/90">
-      {children || <span>{label}</span>}
-    </div>
-    <ChevronRight size={18} className="text-black/60" />
-  </button>
-);
 
 export default PaymentMethodsPage;

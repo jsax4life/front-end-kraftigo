@@ -1,14 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { Headset, User as UserIcon } from "lucide-react";
+import { User as UserIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useProfileStore } from "@/store/useProfileStore";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import KrafterLevelBadge from "@/components/tasker/KrafterLevelBadge";
+import DomainNotificationBell from "@/components/shared/DomainNotificationBell";
 
 const About = () => {
+  const router = useRouter();
   const { user, isTasker, isUser } = useAuthStore();
+  const [language, setLanguage] = useState("de");
+
+  useEffect(() => {
+    const match = document.cookie.match(/(?:^|;\s*)lang=([^;]+)/);
+    if (match) setLanguage(match[1]);
+  }, []);
+
+  const flagSrc =
+    language === "de"
+      ? "/flag-de.svg"
+      : language === "fr"
+        ? "/flag-fr.svg"
+        : "/flag-en.svg";
   const {
     personalDetailsStatus,
     fetchKrafterPersonalDetailsStatus,
@@ -96,20 +112,17 @@ const About = () => {
           {/* Icons Section */}
           <div className="flex items-center gap-2 sm:gap-3">
             <Image
-              src="/flag.svg"
+              src={flagSrc}
               alt="flag"
-              width={100}
-              height={100}
-              className="w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 cursor-pointer"
+              width={40}
+              height={40}
+              className="w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 cursor-pointer object-cover rounded-full"
+              onClick={() =>
+                router.push(isTasker() ? "/tasker/profile/language" : "/user/profile/language")
+              }
             />
 
-            <button className="relative bg-[#F2F2F2] p-2 rounded-full hover:bg-gray-200 transition-colors">
-              <Headset
-                size={25}
-                className="sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-gray-700"
-              />
-              <div className="absolute top-1.5 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></div>
-            </button>
+            <DomainNotificationBell />
           </div>
         </div>
       </div>

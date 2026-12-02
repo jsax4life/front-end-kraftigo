@@ -197,7 +197,6 @@ const PaymentFlowModal = ({ onClose }: PaymentFlowModalProps) => {
 
   const [showAddMethod, setShowAddMethod] = useState(false);
   const [showStripeCard, setShowStripeCard] = useState(false);
-  const [showAddPaypal, setShowAddPaypal] = useState(false);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isOpeningCard, setIsOpeningCard] = useState(false);
   const [stripeReady, setStripeReady] = useState<boolean | null>(null);
@@ -461,18 +460,20 @@ const PaymentFlowModal = ({ onClose }: PaymentFlowModalProps) => {
                 </span>
                 <ChevronRight className="text-gray-400" size={20} />
               </button>
-              <button className="w-full flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-gray-400 transition-colors bg-white opacity-50 cursor-not-allowed">
+              <button
+                type="button"
+                disabled
+                className="w-full flex items-center justify-between p-4 border border-gray-200 rounded-xl bg-white opacity-50 cursor-not-allowed"
+              >
                 <span className="font-poppins text-[14px] sm:text-[15px] text-gray-800">
                   SEPA Direct Debit
                 </span>
                 <ChevronRight className="text-gray-400" size={20} />
               </button>
               <button
-                onClick={() => {
-                  setShowAddMethod(false);
-                  setShowAddPaypal(true);
-                }}
-                className="w-full flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-gray-400 transition-colors bg-white"
+                type="button"
+                disabled
+                className="w-full flex items-center justify-between p-4 border border-gray-200 rounded-xl bg-white opacity-50 cursor-not-allowed"
               >
                 <span className="font-poppins text-[14px] sm:text-[15px] text-gray-800">
                   PayPal

@@ -200,8 +200,7 @@ const SelectArtisanPage = () => {
   const searchParams = useSearchParams();
   const categoryId = searchParams.get("categoryId") || "";
   const categoryName = searchParams.get("category") || "Service";
-  const address =
-    searchParams.get("address") || "Hauptstraße 123 - 10115, Berlin";
+  const address = searchParams.get("address") || "";
   const dateParam = searchParams.get("date") || new Date().toISOString();
   const timeParam = searchParams.get("time") || "08:00";
   const taskDetails = searchParams.get("taskDetails") || "";
@@ -454,6 +453,7 @@ const SelectArtisanPage = () => {
     distance: artisan.distance,
     distanceLabel: artisan.distanceLabel,
     is_top_pro: artisan.badge === "TOP PRO",
+    skills: artisan.skillTags && artisan.skillTags.length > 0 ? artisan.skillTags : undefined,
   }));
   const handleChat = (artisanId: string) => {
     const artisan = artisans.find((a) => a.id === artisanId);

@@ -150,7 +150,7 @@ const ReceiptContent = () => {
                   fill
                   className="object-cover"
                   onError={(e) => {
-                    e.currentTarget.src = "https://i.pravatar.cc/150?u=edith";
+                    e.currentTarget.src = "/images/pro.jpg";
                   }}
                 />
               </div>

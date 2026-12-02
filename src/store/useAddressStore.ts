@@ -344,11 +344,11 @@ export const useAddressStore = create<AddressStore>()(
             try {
               // Added zoom=18 for exact street level accuracy
               const response = await fetch(
-                `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&zoom=18&addressdetails=1&email=support@krafitgo.com`,
+                `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&zoom=18&addressdetails=1&email=support@kraftigo.com`,
                 {
                   headers: {
                     "Accept-Language": "en", // Keeps the names in English, but format stays German
-                    "User-Agent": "Krafitgo/1.0",
+                    "User-Agent": "Kraftigo/1.0",
                   },
                   signal: AbortSignal.timeout(8000),
                 },

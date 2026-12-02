@@ -20,7 +20,7 @@ export default function HomeSummerPromoBanner() {
   return (
     <div className="relative shrink-0 w-[min(441px,calc(100vw-2rem))]">
       <Image
-        src="/annc2.svg"
+        src="/images/ban1.png"
         alt="Get 20% off your first technical clean up"
         width={441}
         height={207}

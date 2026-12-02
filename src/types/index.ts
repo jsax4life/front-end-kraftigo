@@ -394,6 +394,7 @@ export interface Application {
   created_at?: string;
   distance?: number | null;
   distanceLabel?: string | null;
+  skills?: string[];
 }
 
 /** JSON body for `POST /api/profile/artisan/url` (URL-based media, no multipart). */

@@ -37,29 +37,45 @@ const NotificationToggle = ({ label, description, enabled, disabled, onChange }:
   </div>
 );
 
-const TOGGLE_META: { key: NotificationKey; label: string; description: string }[] = [
+const TOGGLE_META: {
+  key: NotificationKey;
+  titleKey: string;
+  descKey: string;
+  label: string;
+  description: string;
+}[] = [
   {
     key: "booking",
+    titleKey: "bookingInfo",
+    descKey: "bookingInfoDesc",
     label: "Booking Info",
     description: "Submit a Kraft request, confirm and cancel bookings.",
   },
   {
     key: "support",
+    titleKey: "customerSupport",
+    descKey: "customerSupportDesc",
     label: "Customer Support",
     description: "Communication with our customer support team.",
   },
   {
     key: "promo",
+    titleKey: "promo",
+    descKey: "promoDesc",
     label: "Promotional Notifications",
     description: "Keep up with promotions and exclusive deals.",
   },
   {
     key: "late",
+    titleKey: "late",
+    descKey: "lateDesc",
     label: "Late Notifications",
     description: "Activate notifications if the artisan is delayed more than 5 mins.",
   },
   {
     key: "news",
+    titleKey: "news",
+    descKey: "newsDesc",
     label: "Newsletter & Articles",
     description: "Activate to receive news, products and everything happening in Kraft.",
   },
@@ -92,8 +108,8 @@ const NotificationsPage = () => {
               {TOGGLE_META.map((item) => (
                 <NotificationToggle
                   key={item.key}
-                  label={t(item.key)}
-                  description={t(`${item.key}Desc`)}
+                  label={t(item.titleKey) || item.label}
+                  description={t(item.descKey) || item.description}
                   enabled={settings?.[item.key] ?? false}
                   disabled={isSaving}
                   onChange={() => toggle(item.key)}

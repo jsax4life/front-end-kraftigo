@@ -26,6 +26,8 @@ import toast from "react-hot-toast";
 import { ProfileInfoSkeleton } from "@/components/shared/Skeletons";
 import DeleteAccountModal from "@/components/shared/DeleteAccountModal";
 import KrafterCtaBanner from "@/components/shared/KrafterCtaBanner";
+import AddressModal from "@/components/shared/AddressModal";
+import { useAddressStore } from "@/store/useAddressStore";
 import { isGoogleOnlyAccount } from "@/lib/googleAuth";
 import { useTranslations } from "next-intl";
 
@@ -53,7 +55,24 @@ const Page = () => {
   const { user, isAuthenticated } = useAuthStore();
   const { customerProfile, fetchCustomerProfile, isLoading } = useProfileStore();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [showAddressModal, setShowAddressModal] = useState(false);
   const t = useTranslations("profile");
+
+  const {
+    addresses,
+    selectedAddressId,
+    selectAddress,
+    addAddress,
+    removeAddress,
+    getCurrentLocation,
+    loadAddresses,
+  } = useAddressStore();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadAddresses();
+    }
+  }, [isAuthenticated, loadAddresses]);
 
   useEffect(() => {
     if (!customerProfile) {
@@ -159,7 +178,7 @@ const Page = () => {
            <SettingsItem 
              icon={MapPin} 
              label={t("menu.savedAddresses")} 
-             onClick={() => {}}
+             onClick={() => setShowAddressModal(true)}
            />
            <SettingsItem 
              icon={Bell} 
@@ -178,7 +197,7 @@ const Page = () => {
            <SettingsItem 
              icon={MessageCircle} 
              label={t("menu.helpCenter")} 
-             onClick={() => {}}
+             onClick={() => {window.location.href = "mailto:support@kraftigo.com"}}
            />
            <SettingsItem
              icon={UserX}
@@ -216,6 +235,26 @@ const Page = () => {
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={handleDeleteAccount}
         defaultMode={isGoogleOnlyAccount(user?.authProvider) ? "social" : "password"}
+      />
+      <AddressModal
+        isOpen={showAddressModal}
+        onClose={() => setShowAddressModal(false)}
+        savedAddresses={addresses}
+        selectedAddressId={selectedAddressId || ""}
+        onSelectAddress={(addressId) => {
+          void selectAddress(addressId).then(() => {
+            setShowAddressModal(false);
+          });
+        }}
+        onAddNewAddress={({ label, address }) => {
+          addAddress({ label, address });
+          setShowAddressModal(false);
+        }}
+        onUseCurrentLocation={async () => {
+          await getCurrentLocation();
+          setShowAddressModal(false);
+        }}
+        onRemoveAddress={removeAddress}
       />
     </main>
   );

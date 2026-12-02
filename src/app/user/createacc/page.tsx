@@ -509,7 +509,11 @@ const Page = () => {
       )}
 
       {/* Why Modal */}
-      <WhyModal isOpen={showWhyModal} onClose={() => setShowWhyModal(false)} />
+      <WhyModal
+        isOpen={showWhyModal}
+        onClose={() => setShowWhyModal(false)}
+        onOpenPrivacy={() => setShowPrivacyModal(true)}
+      />
 
       {/* Terms of Use Modal */}
       <LegalModal
