@@ -77,21 +77,21 @@ function asJsonRecord(value: unknown): JsonRecord | null {
   return null;
 }
 
-function mapRecommendationToArtisan(rawItem: unknown, index: number): Artisan {
+function mapRecommendationToArtisan(rawItem: unknown, _index?: number): Artisan {
   // BE: compare/recommend cards are flat — distance + krafter fields at top level.
   const raw = asJsonRecord(rawItem) ?? {};
   const nested = asJsonRecord(raw.artisan) ?? asJsonRecord(raw.data);
   const item = nested ?? raw;
   const distance = readDistanceFields(rawItem);
   const offerings = extractKrafterOfferings(rawItem);
-  const id = String(
+  const idRaw =
     raw.krafterId ??
-      item.krafterId ??
-      item.id ??
-      item.artisanId ??
-      item.artisan_id ??
-      index + 1,
-  );
+    item.krafterId ??
+    item.id ??
+    item.artisanId ??
+    item.artisan_id;
+  // Never fall back to list index — that can falsely match a stale `?artisanId=1` and auto-advance.
+  const id = idRaw != null && String(idRaw).trim() ? String(idRaw).trim() : "";
   return {
     id,
     name:
@@ -206,8 +206,6 @@ const SelectArtisanPage = () => {
   const taskDetails = searchParams.get("taskDetails") || "";
   const latitudeFromUrl = searchParams.get("latitude") ?? "";
   const longitudeFromUrl = searchParams.get("longitude") ?? "";
-  const preselectedArtisanId = searchParams.get("artisanId") || "";
-
   const { getRecommendations, isLoading } = useBookingsStore();
   const { currentLatitude, currentLongitude } = useAddressStore();
   const td = useTranslations("booking.selectArtisanStep");
@@ -300,10 +298,11 @@ const SelectArtisanPage = () => {
     })
       .then((list) => {
         if (Array.isArray(list) && list.length > 0) {
-          setArtisans(
-            list.map((item, i) => mapRecommendationToArtisan(item, i)),
-          );
-          setArtisansFromApi(true);
+          const mapped = list
+            .map((item, i) => mapRecommendationToArtisan(item, i))
+            .filter((a) => Boolean(a.id));
+          setArtisans(mapped);
+          setArtisansFromApi(mapped.length > 0);
         } else {
           setArtisans([]);
           setArtisansFromApi(false);
@@ -421,21 +420,9 @@ const SelectArtisanPage = () => {
     }
   };
 
-  // Auto-select krafter when arriving from a specific profile (e.g. home page "Book" button)
-  const [autoSelected, setAutoSelected] = useState(false);
-  useEffect(() => {
-    if (!preselectedArtisanId || autoSelected || !fetchDone) return;
-    // If the recommended list includes this artisan, select them automatically
-    const match = artisans.find((a) => a.id === preselectedArtisanId);
-    if (match) {
-      setAutoSelected(true);
-      handleSelectArtisan(preselectedArtisanId);
-    } else if (artisans.length > 0 || !preselectedArtisanId) {
-      // Artisan not in recommendation list — let user pick manually
-      setAutoSelected(true);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preselectedArtisanId, fetchDone, artisans]);
+  // Do not auto-select on mount. Category browse must wait for an explicit
+  // View profile → Book (or Compare → Select). Direct home "Book Krafter"
+  // already skips this page and goes to verifyDetails.
 
   const mappedArtisans: Application[] = artisans.map((artisan) => ({
     id: artisan.id.toString(),

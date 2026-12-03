@@ -301,7 +301,8 @@ const BookServicePage = () => {
       // a different source (e.g. address store geocoded later) and diverge from the booking.
       params.set("latitude", String(lat));
       params.set("longitude", String(lng));
-      if (preselectedArtisanId) params.set("artisanId", preselectedArtisanId);
+      // Never forward artisanId into recommendations — that used to auto-select
+      // a Krafter on mount. Direct Krafter book already returned above.
       appendFlexibleScheduleToUrlParams(params, flexFields);
       appendRecurrenceToUrlParams(params, recurrenceFields);
       router.push(`/user/book-service/select-artisan?${params.toString()}`);
