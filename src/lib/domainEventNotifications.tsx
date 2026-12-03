@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import toast, { type Toast } from "react-hot-toast";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useBookingsStore } from "@/store/useBookingsStore";
 import {
   useDomainNotificationHistoryStore,
   type DomainNotificationFeedAction,
@@ -271,8 +272,25 @@ export function showDomainEventNotification(raw: unknown): void {
 
   switch (type) {
     case "BOOKING_CREATED": {
-      const isTasker = useAuthStore.getState().isTasker();
-      if (isTasker) {
+      const statusRaw = String(msg.status ?? msg.bookingStatus ?? "").toUpperCase();
+      const draftId = useBookingsStore.getState().recommendationDraftBookingId;
+      // Recommendation drafts must not notify like a real request/confirmation.
+      if (
+        statusRaw === "RECOMMENDATION_PENDING" ||
+        (bid && draftId && bid === draftId)
+      ) {
+        break;
+      }
+
+      const auth = useAuthStore.getState();
+      const path =
+        typeof window !== "undefined" ? window.location.pathname : "";
+      // Dual-role users: on customer surfaces never show Krafter "New request".
+      const onKrafterSurface =
+        path.startsWith("/tasker") || path.startsWith("/krafter");
+      const showAsKrafterRequest = auth.isTasker() && onKrafterSurface;
+
+      if (showAsKrafterRequest) {
         pushToast(
           "info",
           <ClipboardList className="h-5 w-5" />,
@@ -281,7 +299,8 @@ export function showDomainEventNotification(raw: unknown): void {
           { actionLabel: "View requests", onAction: goTaskerRequests },
           hist("BOOKING_CREATED", "requests"),
         );
-      } else {
+      } else if (auth.isUser()) {
+        // Customer booking create after confirm — soft notice only (email is BE).
         pushToast(
           "info",
           <ClipboardList className="h-5 w-5" />,

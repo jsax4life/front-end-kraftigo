@@ -30,7 +30,6 @@ import {
   appendRecurrenceToUrlParams,
   buildRecurrenceSchedulePayload,
   createInitialRecurrenceScheduleState,
-  mergeRecurrenceIntoPayload,
   validateRecurrenceScheduleState,
   type RecurrenceScheduleState,
 } from "@/lib/bookingRecurrence";
@@ -86,7 +85,6 @@ const BookServicePage = () => {
   } = useAddressStore();
 
   const {
-    createBookingForRecommendation,
     clearRecommendationDraftBooking,
     setPendingPublishMediaFiles,
     isSubmitting,
@@ -215,15 +213,6 @@ const BookServicePage = () => {
       .map((p) => p.file)
       .filter((f): f is File => f instanceof File);
 
-    const jobDescription = [
-      formData.taskDetails,
-      formData.specialInstructions?.trim()
-        ? `Special instructions: ${formData.specialInstructions.trim()}`
-        : "",
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-
     try {
       const isDirectKrafterBook = Boolean(preselectedArtisanId.trim());
 
@@ -264,27 +253,12 @@ const BookServicePage = () => {
         return;
       }
 
-      const booking = await createBookingForRecommendation(
-        mergeRecurrenceIntoPayload(
-          {
-            serviceCategoryId: categoryId,
-            jobTitle: categoryName,
-            jobDescription,
-            media: mediaFiles.length > 0 ? mediaFiles : undefined,
-            address: bookingAddress,
-            latitude: lat,
-            longitude: lng,
-            preferredDate,
-            preferredTime: resolvedTime,
-            ...(flexFields.preferredDateEnd ? { preferredDateEnd: flexFields.preferredDateEnd } : {}),
-            ...(flexFields.additionalPreferredDates?.length
-              ? { additionalPreferredDates: flexFields.additionalPreferredDates }
-              : {}),
-          },
-          recurrenceFields,
-        ),
-      );
-
+      // Do NOT call create-for-recommendation yet. Creating a draft here fires
+      // BOOKING_CREATED (wrong "New request" toast for customers) and BE confirmation
+      // emails before the customer has chosen a Krafter. Booking is created on
+      // finishBooking after an explicit select (createBooking / selectKrafter) or
+      // marketplace publish. Media stays in the store until then.
+      clearRecommendationDraftBooking();
       setPendingPublishMediaFiles(mediaFiles);
 
       const params = new URLSearchParams({
@@ -295,10 +269,7 @@ const BookServicePage = () => {
         time: resolvedTime,
         taskDetails: formData.taskDetails,
         specialInstructions: formData.specialInstructions,
-        bookingId: booking.id,
       });
-      // Same coordinates as create-for-recommendation so /recommendations does not fall back to
-      // a different source (e.g. address store geocoded later) and diverge from the booking.
       params.set("latitude", String(lat));
       params.set("longitude", String(lng));
       // Never forward artisanId into recommendations — that used to auto-select
