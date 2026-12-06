@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
@@ -15,8 +15,9 @@ import { formatLoginApiError } from "@/lib/authApiErrors";
 import { KRAFTER_SIGNUP_SHORT_URL } from "@/lib/krafterSignupIntent";
 import { routeAfterAuthLogin } from "@/lib/postLoginRouting";
 
-const Page = () => {
+const LoginPageContent = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { loginTasker, isAuthenticated, isLoading, error, clearError } = useAuthStore();
 
   // Form data state
@@ -27,9 +28,9 @@ const Page = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      void routeAfterAuthLogin(router);
+      void routeAfterAuthLogin(router, searchParams.get("redirect"));
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, router, searchParams]);
 
   const handleInputChange = (field: string, value: string | boolean) => {
     if (error) clearError();
@@ -60,7 +61,7 @@ const Page = () => {
     try {
       await loginTasker(formData.email, formData.password);
       toast.success("Login successful! Welcome back, Tasker.");
-      await routeAfterAuthLogin(router);
+      await routeAfterAuthLogin(router, searchParams.get("redirect"));
     } catch (err: unknown) {
       const msg = formatLoginApiError(err, useAuthStore.getState().error);
       toast.error(msg);
@@ -159,4 +160,10 @@ const Page = () => {
   );
 };
 
-export default Page;
+export default function Page() {
+  return (
+    <Suspense fallback={<Loader />}>
+      <LoginPageContent />
+    </Suspense>
+  );
+}

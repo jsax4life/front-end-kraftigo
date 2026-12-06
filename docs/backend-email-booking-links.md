@@ -1,3 +1,21 @@
+# Backend note: email booking deep links
+
+## Krafter “Confirm” CTA (implemented)
+
+Krafter booking emails should link to the Next.js app (not the API host):
+
+```text
+https://www.kraftigo.app/krafter/bookings/{bookingUuid}
+```
+
+Frontend route: `src/app/krafter/bookings/[id]/page.tsx`
+
+1. Requires Krafter login; unauthenticated users go to `/tasker/login?redirect=/krafter/bookings/{id}`.
+2. Loads the request from artisan direct-requests / assigned bookings.
+3. Opens Accept / Decline (same UI as in-app Requests). After Accept → Requests; confirmed jobs → Schedule.
+
+---
+
 # Backend note: customer email links to `/bookings/:bookingId`
 
 ## Where receipts live
