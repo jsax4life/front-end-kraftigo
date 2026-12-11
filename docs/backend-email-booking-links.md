@@ -14,6 +14,21 @@ Frontend route: `src/app/krafter/bookings/[id]/page.tsx`
 2. Loads the request from artisan direct-requests / assigned bookings.
 3. Opens Accept / Decline (same UI as in-app Requests). After Accept → Requests; confirmed jobs → Schedule.
 
+## Krafter marketplace “View and Apply” CTA (implemented)
+
+When a customer publishes to the marketplace, BE emails marketplace-ready Krafters with:
+
+```text
+https://www.kraftigo.app/krafter/marketplace/{bookingUuid}
+```
+
+| Env | Value |
+|-----|--------|
+| `KRAFTER_MARKETPLACE_BOOKING_PATH` (optional) | Leave **unset** to use default `/krafter/marketplace`, **or** set `/tasker/marketplace` |
+
+- FE alias: `src/app/krafter/marketplace/[bookingId]/page.tsx` → redirects to `/tasker/marketplace/:bookingId` (canonical View/Apply UI).
+- Unauthenticated Krafters are sent to `/tasker/login?redirect=/tasker/marketplace/{id}`.
+
 ---
 
 # Backend note: customer email links to `/bookings/:bookingId`
